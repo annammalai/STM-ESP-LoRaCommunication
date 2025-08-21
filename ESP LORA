@@ -1,0 +1,36 @@
+#include <HardwareSerial.h>
+
+HardwareSerial LoraSerial(2);
+uint8_t buffer[64];
+int len = Serial2.readBytes(buffer, sizeof(buffer));
+void setup() {
+  Serial.begin(115200);            
+  LoraSerial.begin(9600, SERIAL_8N1, 16, 17); // RX=16, TX=17
+
+  Serial.println("ESP32 Started");
+}
+void loop() {
+  // Check if data is available
+  if (LoraSerial.available()) {
+    int len = LoraSerial.readBytes(buffer, sizeof(buffer) - 1);  
+    buffer[len] = '\0'; // null-terminate string
+
+    Serial.print("ESP32 <- LORA recv: ");
+    Serial.println((char*)buffer);  // print as text
+
+    // Example: if the STM32 sends "onduty"
+    if (strcmp((char*)buffer, "onduty") == 0) {
+      Serial.println("Got message from STM32!");
+
+      // Send reply (Addr=1, Channel=23, Payload=77)
+      uint8_t packet[4] = {0x00, 0x01, 23, 77};
+      LoraSerial.write(packet, 4);
+      Serial.println("ESP32 -> LORA send: [00 01 17 4D]");
+    }
+  }
+}
+
+
+
+
+
